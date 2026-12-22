@@ -29,6 +29,7 @@
             --surface: #ffffff;
             --field: #f0f1f5;
             --line: #d9dce3;
+            --border: #767c8a;
             --ink: #15161b;
             --soft: #5a5f6d;
             --accent: #4f46e5;
@@ -46,9 +47,10 @@
             --surface: #17181d;
             --field: #24262e;
             --line: #353843;
+            --border: #7c8292;
             --ink: #f4f5f8;
             --soft: #a9aebb;
-            --accent: #6d66f6;
+            --accent: #665ff2;
             --tint: #2d2b55;
             --tint-ink: #cbc8ff;
             --danger: #ff8088;
@@ -79,7 +81,7 @@
             left: 0;
             background: var(--surface);
             color: var(--ink);
-            font: 500 15px/1.4 'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font: 500 .9375rem/1.4 'Lexend', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             -webkit-text-size-adjust: 100%;
             text-size-adjust: 100%;
             touch-action: manipulation;
@@ -120,7 +122,8 @@
             -webkit-touch-callout: none;
         }
 
-        button:disabled {
+        button:disabled,
+        button[aria-disabled=true] {
             opacity: .4;
             cursor: default;
         }
@@ -130,7 +133,7 @@
         }
 
         :focus-visible {
-            outline: 3px solid var(--accent);
+            outline: 3px solid var(--tint-ink);
             outline-offset: 2px;
         }
 
@@ -169,11 +172,9 @@
 
         .bar h1 {
             flex: 1;
-            font-size: 17px;
+            font-size: 1.0625rem;
             font-weight: 700;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            line-height: 1.15;
         }
 
         .icon-btn {
@@ -257,10 +258,10 @@
 
         .zoom button {
             min-width: 44px;
-            height: 44px;
+            min-height: 44px;
             display: grid;
             place-items: center;
-            font-size: 13px;
+            font-size: 0.8125rem;
             font-weight: 600;
             border-radius: 14px;
             font-variant-numeric: tabular-nums;
@@ -305,7 +306,7 @@
         .chip {
             flex: none;
             max-width: 200px;
-            height: 44px;
+            min-height: 44px;
             display: flex;
             align-items: center;
             gap: 8px;
@@ -342,19 +343,19 @@
         }
 
         .tabs button {
-            height: 54px;
+            min-height: 54px;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             gap: 2px;
-            font-size: 12px;
+            font-size: 0.75rem;
             font-weight: 600;
             color: var(--soft);
             border-radius: 12px;
         }
 
-        .tabs button[aria-selected=true] {
+        .drawer-expanded .tabs button[aria-selected=true] {
             color: var(--tint-ink);
         }
 
@@ -365,7 +366,7 @@
             border-radius: 14px;
         }
 
-        .tabs button[aria-selected=true] svg {
+        .drawer-expanded .tabs button[aria-selected=true] svg {
             background: var(--tint);
         }
 
@@ -414,14 +415,20 @@
         .label {
             display: block;
             margin-bottom: 6px;
-            font-size: 14px;
+            font-size: 0.875rem;
             color: var(--soft);
         }
 
         .hint {
-            font-size: 13px;
+            font-size: 0.8125rem;
             font-weight: 400;
             color: var(--soft);
+        }
+
+        .hint svg.i {
+            width: 17px;
+            height: 17px;
+            vertical-align: -4px;
         }
 
         /* 16px text stops iPhones from zooming in when a field is tapped */
@@ -431,8 +438,8 @@
             width: 100%;
             min-height: 46px;
             padding: 10px 12px;
-            font-size: 16px;
-            border: 1px solid var(--line);
+            font-size: 1rem;
+            border: 1px solid var(--border);
             border-radius: 12px;
             background: var(--field);
             -webkit-appearance: none;
@@ -449,10 +456,10 @@
 
         textarea {
             display: block;
-            height: 74px;
+            height: 4.7rem;
             resize: none;
             font-weight: 600;
-            font-size: 18px;
+            font-size: 1.125rem;
             line-height: 1.35;
         }
 
@@ -469,7 +476,7 @@
             display: grid;
             grid-template-columns: 1fr auto;
             align-items: baseline;
-            font-size: 14px;
+            font-size: 0.875rem;
         }
 
         .slider output {
@@ -482,7 +489,7 @@
         }
 
         input[type=range] {
-            --track: linear-gradient(var(--accent), var(--accent)) 0 / var(--fill, 50%) 100% no-repeat var(--line);
+            --track: linear-gradient(var(--accent), var(--accent)) 0 / var(--fill, 50%) 100% no-repeat var(--border);
             grid-column: 1 / -1;
             width: 100%;
             height: 40px;
@@ -557,7 +564,7 @@
             width: 52px;
             height: 32px;
             border-radius: 16px;
-            background: var(--line);
+            background: var(--border);
             transition: background .18s;
         }
 
@@ -583,7 +590,7 @@
         }
 
         .switch input:focus-visible+b {
-            outline: 3px solid var(--accent);
+            outline: 3px solid var(--tint-ink);
             outline-offset: 2px;
         }
 
@@ -632,7 +639,7 @@
 
         .segments {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(4.9rem, 1fr));
             gap: 8px;
         }
 
@@ -644,7 +651,7 @@
         }
 
         .segments small {
-            font-size: 12px;
+            font-size: 0.75rem;
             font-weight: 400;
             color: var(--soft);
         }
@@ -700,7 +707,7 @@
             }
 
             .tabs button {
-                height: 46px;
+                min-height: 46px;
             }
 
             .words .btn {
@@ -717,13 +724,13 @@
             }
         }
 
-        @media (orientation: portrait) and (max-width: 429px) {
+        @media (max-width: 429px) {
             .bar {
                 gap: 0;
             }
 
             .bar h1 {
-                font-size: 15px;
+                font-size: 0.9375rem;
             }
 
             .bar .btn {
@@ -732,14 +739,14 @@
             }
         }
 
-        /* Small phones held upright: tabs open and close the panel, pinching zooms */
-        @media (orientation: portrait) and (max-width: 374px) {
+        /* Small phones: tabs open and close the panel, pinching zooms */
+        @media (max-width: 374px) {
             #drawer-toggle {
                 display: none;
             }
 
             .bar h1 {
-                font-size: 13px;
+                font-size: 0.8125rem;
             }
 
             .bar .btn {
@@ -905,6 +912,16 @@
             display: block;
         }
 
+        .word-item:focus-visible {
+            outline: none;
+        }
+
+        .word-item:focus-visible .selection-ring {
+            display: block;
+            border-width: calc(4px * var(--ui-scale, 1));
+            border-color: var(--tint-ink);
+        }
+
         .selected .edit-word-btn,
         .selected .resize-handle {
             display: grid;
@@ -957,7 +974,7 @@
             min-height: 60px;
             padding: 0 44px;
             border-radius: 30px;
-            font-size: 19px;
+            font-size: 1.1875rem;
             font-weight: 700;
             background: #fff;
             color: #000;
@@ -1052,11 +1069,11 @@
         }
 
         .sheet h2 {
-            font-size: 21px;
+            font-size: 1.3125rem;
         }
 
         .sheet h3 {
-            font-size: 15px;
+            font-size: 0.9375rem;
         }
 
         .sheet a {
@@ -1109,6 +1126,122 @@
             font-weight: 600;
         }
 
+        #toast :focus-visible,
+        #update-banner :focus-visible {
+            outline-color: var(--surface);
+        }
+
+        /* Read out by screen readers, not shown */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        .page .btn {
+            padding: 6px 8px;
+            white-space: normal;
+        }
+
+        .page .segments .btn {
+            padding: 6px 2px;
+        }
+
+        .move {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(44px, 1fr));
+            gap: 8px;
+        }
+
+        .move .btn {
+            padding: 0;
+        }
+
+        /* iPhones and iPads: follow the text size set in Settings */
+        @supports (font: -apple-system-body) {
+            @media (pointer: coarse) {
+                html {
+                    font: -apple-system-body;
+                }
+            }
+        }
+
+        /* Page zoomed in a long way: scroll the app instead of squeezing it */
+        @media (max-width: 559px) and (max-height: 330px) {
+            #app {
+                overflow-y: auto;
+                grid-template-rows: auto 200px auto;
+            }
+
+            #controls-drawer {
+                overflow: visible;
+            }
+
+            .drawer-expanded #panel-body {
+                height: auto;
+            }
+        }
+
+        /* "Increase contrast" on phones and computers */
+        @media (prefers-contrast: more) {
+            :root {
+                --line: #767c8a;
+                --border: #3c404a;
+                --soft: #2b2e36;
+            }
+
+            :root.dark {
+                --line: #8a90a0;
+                --border: #c4c8d2;
+                --soft: #e4e6ec;
+            }
+        }
+
+        /* Windows high contrast */
+        @media (forced-colors: active) {
+
+            .btn,
+            .icon-btn,
+            .chip,
+            .zoom,
+            .tabs button,
+            #toast,
+            #update-banner {
+                border: 1px solid ButtonText;
+            }
+
+            .chip.active,
+            .segments .active,
+            .drawer-expanded .tabs button[aria-selected=true] {
+                outline: 3px solid Highlight;
+                outline-offset: -3px;
+            }
+
+            .swatch,
+            .chip i,
+            .switch b,
+            .switch b::after,
+            input[type=range],
+            .edit-word-btn,
+            .resize-handle,
+            #canvas-area,
+            #canvas-area * {
+                forced-color-adjust: none;
+            }
+
+            .tabs button svg {
+                background: none !important;
+            }
+
+            .swatch.selected {
+                outline: 3px solid Highlight;
+                outline-offset: 3px;
+            }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             * {
                 transition: none !important;
@@ -1122,56 +1255,57 @@
     <div id="app">
         <header class="bar">
             <h1>Word Bubbling</h1>
-            <button class="icon-btn" onclick="toggleAbout()" aria-label="About this app">
-                <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.8v.2" /></svg>
+            <button class="icon-btn" id="about-btn" onclick="toggleAbout()" aria-haspopup="dialog" aria-label="About this app">
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.8v.2" /></svg>
             </button>
-            <button class="icon-btn" onclick="toggleTheme()" aria-label="Toggle theme">
-                <svg id="icon-sun" class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" /></svg>
-                <svg id="icon-moon" class="i" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>
+            <button class="icon-btn" id="theme-toggle" onclick="toggleTheme()" aria-label="Switch to light mode">
+                <svg id="icon-sun" class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" /></svg>
+                <svg id="icon-moon" class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>
             </button>
-            <button class="icon-btn" id="drawer-toggle" onclick="toggleDrawer()" aria-label="Show or hide the controls" aria-controls="controls-drawer">
-                <svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="2.6" /><circle cx="8" cy="17" r="2.6" /></svg>
+            <button class="icon-btn" id="drawer-toggle" onclick="toggleDrawer()" aria-label="Controls" aria-controls="controls-drawer">
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="2.6" /><circle cx="8" cy="17" r="2.6" /></svg>
             </button>
             <button class="btn primary" onclick="exportPNG()">
-                <svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14" /></svg>
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14" /></svg>
                 <span id="export-btn-label">Save</span>
             </button>
         </header>
 
-        <main id="stage">
+        <main id="stage" aria-label="Picture">
             <div id="display-area">
                 <div id="viewport">
-                    <div id="canvas-area"></div>
+                    <div id="canvas-area" role="group" aria-label="Words on the picture"></div>
                 </div>
             </div>
+            <p id="word-help" class="sr-only">Arrow keys move the word. Plus and minus change its size. Enter edits it. Delete removes it.</p>
             <div class="zoom" role="group" aria-label="Zoom">
-                <button onclick="zoomBy(1 / 1.25)" aria-label="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12" /></svg></button>
+                <button onclick="zoomBy(1 / 1.25)" aria-label="Zoom out"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" /></svg></button>
                 <button id="zoom-val" onclick="fitCanvasToView()" title="Fit to screen">100%</button>
-                <button onclick="zoomBy(1.25)" aria-label="Zoom in"><svg class="i" viewBox="0 0 24 24"><path d="M6 12h12M12 6v12" /></svg></button>
+                <button onclick="zoomBy(1.25)" aria-label="Zoom in"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12" /></svg></button>
             </div>
         </main>
 
         <aside id="controls-drawer" class="drawer-expanded" aria-label="Controls">
             <div class="words">
-                <div id="word-list"></div>
+                <div id="word-list" role="group" aria-label="Words"></div>
                 <button class="btn" onclick="addNewWord()" aria-label="Add word">
-                    <svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg><span>Add</span>
+                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg><span>Add</span>
                 </button>
                 <button class="icon-btn" id="delete-word-btn" onclick="deleteSelectedWord()" aria-label="Delete selected word">
-                    <svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
                 </button>
             </div>
-            <div class="tabs" role="tablist">
-                <button role="tab" data-tab="text"><svg class="i" viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14M9.5 19h5" /></svg>Text</button>
-                <button role="tab" data-tab="bubble"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="6" /><path d="M8 12h8" /></svg>Bubble</button>
-                <button role="tab" data-tab="erase"><svg class="i" viewBox="0 0 24 24"><path d="m4 15 9.5-9.5a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L12 19H8zM9 10l6 6M12 19h8" /></svg>Eraser</button>
-                <button role="tab" data-tab="page"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2" /><path d="m4 16 4.5-4 3.5 3 3-2.5 5 4" /></svg>Picture</button>
+            <div class="tabs" role="tablist" aria-label="Settings">
+                <button role="tab" id="tab-text" data-tab="text" aria-controls="panel-text"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7V5h14v2M12 5v14M9.5 19h5" /></svg>Text</button>
+                <button role="tab" id="tab-bubble" data-tab="bubble" aria-controls="panel-bubble"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="6" /><path d="M8 12h8" /></svg>Bubble</button>
+                <button role="tab" id="tab-erase" data-tab="erase" aria-controls="panel-erase"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 15 9.5-9.5a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L12 19H8zM9 10l6 6M12 19h8" /></svg>Eraser</button>
+                <button role="tab" id="tab-page" data-tab="page" aria-controls="panel-page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2" /><path d="m4 16 4.5-4 3.5 3 3-2.5 5 4" /></svg>Picture</button>
             </div>
 
             <div id="panel-body">
                 <p id="no-selection-msg" class="empty" hidden>Tap a word to change it, or add a new one.</p>
 
-                <div class="page" data-page="text">
+                <div class="page" id="panel-text" role="tabpanel" aria-labelledby="tab-text" data-page="text">
                     <div>
                         <label class="label" for="text-input">Word or phrase</label>
                         <textarea id="text-input" rows="2" placeholder="Type a word" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
@@ -1196,55 +1330,66 @@
                         </div>
                     </div>
                     <div class="slider">
-                        <label for="font-size-range">Size</label><output id="font-size-val"></output>
+                        <label for="font-size-range">Size</label><output aria-hidden="true" id="font-size-val"></output>
                         <input type="range" id="font-size-range" min="16" max="600" step="1">
                     </div>
                     <div class="slider">
-                        <label for="line-height-range">Space between lines</label><output id="line-height-val"></output>
+                        <label for="line-height-range">Space between lines</label><output aria-hidden="true" id="line-height-val"></output>
                         <input type="range" id="line-height-range" min="0.8" max="2" step="0.1">
                     </div>
-                    <button class="btn" onclick="resetSettings('text')"><svg class="i" viewBox="0 0 24 24"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 14" /></svg>Reset text settings</button>
+                    <div role="group" aria-labelledby="move-label">
+                        <span class="label" id="move-label">Position on the picture</span>
+                        <div class="move">
+                            <button class="btn" data-move="[-20,0]" aria-label="Move left" title="Move left"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg></button>
+                            <button class="btn" data-move="[0,-20]" aria-label="Move up" title="Move up"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg></button>
+                            <button class="btn" data-move="[0,20]" aria-label="Move down" title="Move down"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg></button>
+                            <button class="btn" data-move="[20,0]" aria-label="Move right" title="Move right"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></button>
+                            <button class="btn" data-move="[null,null]" aria-label="Move to the middle" title="Move to the middle"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M12 12v.01" /></svg></button>
+                        </div>
+                    </div>
+                    <button class="btn" onclick="resetSettings('text')"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 14" /></svg>Reset text settings</button>
                 </div>
 
-                <div class="page" data-page="bubble">
+                <div class="page" id="panel-bubble" role="tabpanel" aria-labelledby="tab-bubble" data-page="bubble">
                     <div class="swatches" id="swatches" role="group" aria-label="Bubble colour">
                         <div class="swatch custom" title="Any other colour">
-                            <svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+                            <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
                             <input type="color" id="custom-color-picker" aria-label="Any other colour" oninput="setBubbleColor(this.value)">
                         </div>
                     </div>
+                    <p class="hint">To switch between white letters on black and black letters on white, change between dark and light mode with the <svg class="i" viewBox="0 0 24 24" role="img" aria-label="sun"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" /></svg> or <svg class="i" viewBox="0 0 24 24" role="img" aria-label="moon"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg> button at the top.</p>
                     <div class="slider">
-                        <label for="thickness-range">Bubble thickness</label><output id="thickness-val"></output>
+                        <label for="thickness-range">Bubble thickness</label><output aria-hidden="true" id="thickness-val"></output>
                         <input type="range" id="thickness-range" min="4" max="24" step="1">
                     </div>
                     <div class="slider">
-                        <label for="gap-range">Gap between letters and bubble</label><output id="gap-val"></output>
+                        <label for="gap-range">Gap between letters and bubble</label><output aria-hidden="true" id="gap-val"></output>
                         <input type="range" id="gap-range" min="3" max="30" step="1">
                     </div>
                     <div class="slider">
-                        <label for="contour-relax-range">Smoothness (lower follows letters more)</label><output id="contour-relax-val"></output>
+                        <label for="contour-relax-range">Smoothness (lower follows letters more)</label><output aria-hidden="true" id="contour-relax-val"></output>
                         <input type="range" id="contour-relax-range" min="0" max="0.45" step="0.01">
                     </div>
                     <label class="switch"><span>Fill letters</span>
                         <input type="checkbox" id="show-text" checked><b></b></label>
-                    <button class="btn" onclick="resetSettings('bubble')"><svg class="i" viewBox="0 0 24 24"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 14" /></svg>Reset bubble settings</button>
+                    <button class="btn" onclick="resetSettings('bubble')"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 14" /></svg>Reset bubble settings</button>
                 </div>
 
-                <div class="page" data-page="erase">
+                <div class="page" id="panel-erase" role="tabpanel" aria-labelledby="tab-erase" data-page="erase">
                     <label class="switch"><span>Eraser<span class="hint">Draw on the picture to rub out parts of the selected word's bubble</span></span>
                         <input type="checkbox" id="erase-mode"><b></b></label>
                     <div class="slider">
-                        <label for="brush-size-range">Brush size</label><output id="brush-size-val">30px</output>
+                        <label for="brush-size-range">Brush size</label><output aria-hidden="true" id="brush-size-val">30px</output>
                         <input type="range" id="brush-size-range" min="5" max="100" step="1" value="30">
                     </div>
                     <div class="row">
                         <button class="btn" id="undo-eraser-btn">Undo last</button>
                         <button class="btn danger" id="clear-eraser-btn">Restore bubble</button>
                     </div>
-                    <button class="btn" onclick="resetSettings('erase')"><svg class="i" viewBox="0 0 24 24"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 14" /></svg>Reset brush size</button>
+                    <button class="btn" onclick="resetSettings('erase')"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 14" /></svg>Reset brush size</button>
                 </div>
 
-                <div class="page" data-page="page">
+                <div class="page" id="panel-page" role="tabpanel" aria-labelledby="tab-page" data-page="page">
                     <div class="segments">
                         <button class="btn canvas-preset-btn" onclick="setCanvasSize(800,600)" data-preset="800x600">Small<small>800 × 600</small></button>
                         <button class="btn canvas-preset-btn" onclick="setCanvasSize(1200,800)" data-preset="1200x800">Medium<small>1200 × 800</small></button>
@@ -1262,28 +1407,29 @@
                     </div>
                     <label class="switch"><span>See-through background<span class="hint">Saves the picture without the black or white behind it</span></span>
                         <input type="checkbox" id="transparent-bg"><b></b></label>
-                    <button class="btn" onclick="resetSettings('page')"><svg class="i" viewBox="0 0 24 24"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 14" /></svg>Reset picture settings</button>
+                    <button class="btn" onclick="resetSettings('page')"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 14" /></svg>Reset picture settings</button>
                     <button class="btn danger" onclick="startOver()">Start a new picture</button>
                 </div>
             </div>
         </aside>
 
-        <div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+        <div id="announcer" class="sr-only" role="status"></div>
+        <div id="toast" hidden><span></span><button hidden>Undo</button></div>
         <div id="update-banner" role="status">A new version is ready.<button onclick="updateApp()">Update now</button></div>
 
         <div id="about-modal" role="dialog" aria-modal="true" aria-labelledby="about-title" hidden>
-            <div class="sheet">
+            <div class="sheet" tabindex="-1">
                 <h2 id="about-title">About Word Bubbling</h2>
-                <p>Word Bubbling creates high-contrast, outline-bubbled text based on the Roman-Lantzy method for CVI (Cortical Visual Impairment).</p>
-                <p>It helps children with CVI focus on words by reducing visual clutter and emphasising word shape through high-contrast contours.</p>
+                <p>Word Bubbling creates satrated colour outline-bubbled text based on the Roman-Lantzy method for CVI (Cortical Visual Impairment).</p>
+                <p>It helps children with CVI focus on words by reducing visual clutter and emphasising word shape through colourful contours.</p>
                 <p>Created by <strong>Niall Brown</strong>, Early Childhood Vision Consultant.</p>
                 <h3>Fonts</h3>
-                <p class="hint">Atkinson Hyperlegible © 2020 Braille Institute of America, Inc. Inter © 2016–2020 The Inter Project Authors. Lexend © 2019 The Lexend Project Authors. Comic Neue © The Comic Neue Project Authors. Arimo © The Arimo Project Authors. All under the <a href="https://openfontlicense.org/" target="_blank" rel="noopener">SIL Open Font License 1.1</a>.</p>
+                <p class="hint">Atkinson Hyperlegible © 2020 Braille Institute of America, Inc. Inter © 2016–2020 The Inter Project Authors. Lexend © 2019 The Lexend Project Authors. Comic Neue © The Comic Neue Project Authors. Arimo © The Arimo Project Authors. All under the <a href="https://openfontlicense.org/" target="_blank" rel="noopener">SIL Open Font License 1.1 (opens in a new tab)</a>.</p>
                 <button class="btn primary" onclick="toggleAbout()">Close</button>
             </div>
         </div>
 
-        <div id="splash-screen">
+        <div id="splash-screen" role="dialog" aria-modal="true" aria-label="Welcome to Word Bubbling">
             <div class="splash-main">
                 <svg viewBox="-65 -560 2963 1558" role="img" aria-label="Word Bubbling">
                     <g transform="translate(614)">
@@ -1423,9 +1569,26 @@
             const needsWord = name !== 'page' && !getSelectedItem();
             noSelectionMsg.hidden = !needsWord;
             document.querySelectorAll('.page').forEach(p => { p.hidden = needsWord || p.dataset.page !== name; });
-            document.querySelectorAll('[data-tab]').forEach(b =>
-                b.setAttribute('aria-selected', drawerExpanded && b.dataset.tab === name));
+            document.querySelectorAll('[data-tab]').forEach(b => {
+                const active = b.dataset.tab === name;
+                b.setAttribute('aria-selected', active);
+                b.tabIndex = active ? 0 : -1;
+                if (active) b.setAttribute('aria-expanded', drawerExpanded); else b.removeAttribute('aria-expanded');
+            });
         }
+
+        // Arrow keys go from tab to tab
+        document.querySelector('.tabs').addEventListener('keydown', (e) => {
+            const tabs = [...document.querySelectorAll('[data-tab]')];
+            const at = tabs.indexOf(e.target);
+            const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: tabs.length - 1 }[e.key];
+            if (at < 0 || to === undefined) return;
+            e.preventDefault();
+            if (state.eraseMode) setEraseMode(false);
+            activeTab = tabs[(to + tabs.length) % tabs.length].dataset.tab;
+            setDrawer(true);
+            focusActiveTab();
+        });
 
         document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => {
             const name = button.dataset.tab;
@@ -1448,10 +1611,21 @@
             const button = toast.querySelector('button');
             toast.querySelector('span').textContent = message;
             button.hidden = !onUndo;
-            button.onclick = () => { toast.hidden = true; onUndo(); };
+            button.onclick = () => {
+                toast.hidden = true;
+                onUndo();
+                focusActiveTab(); // the button is gone, so give the keyboard a new place
+                announce('Undone');
+            };
+            announce(message + (onUndo ? '. Undo button available.' : ''));
             toast.hidden = false;
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => { toast.hidden = true; }, onUndo ? 7000 : Math.max(3000, message.length * 70));
+            // Stays for 20 seconds if it can be undone, and as long as it is being used
+            const hide = () => {
+                if (toast.matches(':hover') || toast.contains(document.activeElement)) toastTimer = setTimeout(hide, 2000);
+                else toast.hidden = true;
+            };
+            toastTimer = setTimeout(hide, onUndo ? 20000 : Math.max(5000, message.length * 90));
         }
 
         // ══════════════════════════════════════════════════════════════════════════
@@ -1525,12 +1699,14 @@
             htmlEl.classList.toggle('dark');
             updateThemeIcon();
             state.items.forEach(renderItem);
+            announce(htmlEl.classList.contains('dark') ? 'Dark mode: white letters on black' : 'Light mode: black letters on white');
         }
 
         function updateThemeIcon() {
             const dark = htmlEl.classList.contains('dark');
             iconSun.toggleAttribute('hidden', !dark);
             iconMoon.toggleAttribute('hidden', dark);
+            document.getElementById('theme-toggle').setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
             document.querySelector('meta[name=theme-color]').content = dark ? '#17181d' : '#ffffff';
             scheduleSave();
         }
@@ -1539,7 +1715,11 @@
         // ABOUT MODAL
         // ══════════════════════════════════════════════════════════════════════════
         function toggleAbout() {
-            aboutModal.hidden = !aboutModal.hidden;
+            const open = aboutModal.hidden;
+            aboutModal.hidden = !open;
+            setBackgroundInert(open);
+            if (open) aboutModal.querySelector('.sheet').focus();
+            else document.getElementById('about-btn').focus();
         }
 
         aboutModal.addEventListener('click', (e) => { if (e.target === aboutModal) toggleAbout(); });
@@ -1618,7 +1798,10 @@
         function highlightColorButton(color) {
             const match = document.querySelector(`.swatch[data-color="${color.toUpperCase()}"]`) ||
                 document.querySelector('.swatch.custom');
-            document.querySelectorAll('.swatch').forEach(b => b.classList.toggle('selected', b === match));
+            document.querySelectorAll('.swatch').forEach(b => {
+                b.classList.toggle('selected', b === match);
+                if (b.dataset.color) b.setAttribute('aria-pressed', b === match);
+            });
             document.getElementById('custom-color-picker').value = color.toLowerCase();
         }
 
@@ -1636,6 +1819,7 @@
 
         function syncZoomControls() {
             zoomVal.textContent = Math.round(state.canvas.zoom * 100) + '%';
+            zoomVal.setAttribute('aria-label', `${zoomVal.textContent}, fit to screen`);
         }
 
         // Zoom while keeping the canvas point under (clientX, clientY) in place
@@ -1729,6 +1913,7 @@
             const key = w + 'x' + h;
             document.querySelectorAll('.canvas-preset-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.preset === key);
+                btn.setAttribute('aria-pressed', btn.dataset.preset === key);
             });
         }
 
@@ -1739,18 +1924,22 @@
             const el = document.createElement('div');
             el.className = 'word-item';
             el.dataset.itemId = item.id;
+            el.tabIndex = 0;
+            el.setAttribute('role', 'group');
+            el.setAttribute('aria-roledescription', 'word');
+            el.setAttribute('aria-describedby', 'word-help');
             el.innerHTML = `
                 <div class="composite-group">
                     <div class="word-bg"></div>
-                    <canvas class="bubble-canvas" width="0" height="0"></canvas>
-                    <div class="word-fg"></div>
+                    <canvas class="bubble-canvas" width="0" height="0" aria-hidden="true"></canvas>
+                    <div class="word-fg" aria-hidden="true"></div>
                 </div>
                 <div class="selection-ring"></div>
                 <button class="edit-word-btn" title="Edit text" aria-label="Edit text">
-                    <svg class="i" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM13.5 6.5l4 4" /></svg>
+                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13.5 6.5l4 4" /></svg>
                 </button>
-                <div class="resize-handle" title="Resize word">
-                    <svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M6 11V6h5M18 13v5h-5" /></svg>
+                <div class="resize-handle" title="Resize word" aria-hidden="true">
+                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 11V6h5M18 13v5h-5" /></svg>
                 </div>
             `;
             return el;
@@ -1767,6 +1956,7 @@
             const fg = el.querySelector('.word-fg');
             const composite = el.querySelector('.composite-group');
 
+            el.setAttribute('aria-label', item.text.trim() || 'empty');
             bg.textContent = item.text;
             // Never touch the text while it is being typed into; that would lose the caret
             const editing = fg.hasAttribute('contenteditable');
@@ -2331,6 +2521,8 @@
         function updateSliderFills() {
             document.querySelectorAll('input[type=range]').forEach(el => {
                 el.style.setProperty('--fill', (el.value - el.min) / (el.max - el.min) * 100 + '%');
+                const shown = el.parentElement.querySelector('output').textContent;
+                el.setAttribute('aria-valuetext', shown.replace('px', ' pixels'));
             });
         }
         document.addEventListener('input', (e) => { if (e.target.type === 'range') updateSliderFills(); });
@@ -2341,6 +2533,7 @@
         function renderWordList() {
             const list = document.getElementById('word-list');
             const scrollLeft = list.scrollLeft;
+            const focused = list.contains(document.activeElement) ? document.activeElement.dataset.id : null;
             list.innerHTML = '';
             state.items.forEach(item => {
                 const chip = document.createElement('button');
@@ -2350,10 +2543,15 @@
                 const text = document.createElement('span');
                 text.textContent = item.text.trim() || '(empty)';
                 chip.append(dot, text);
+                chip.dataset.id = item.id;
+                chip.setAttribute('aria-pressed', state.selectedItemId === item.id);
+                chip.setAttribute('aria-label', `${text.textContent}, ${getColorName(item.color)} bubble`);
                 chip.addEventListener('click', () => selectItem(item.id));
                 list.appendChild(chip);
             });
             list.scrollLeft = scrollLeft;
+            // The buttons are new ones, so give the keyboard its place back
+            if (focused) list.querySelector(`[data-id="${focused}"]`)?.focus({ preventScroll: true });
             // Bring the selected word into view without moving the page itself
             const active = list.querySelector('.active');
             if (active) {
@@ -2416,6 +2614,105 @@
             apply(defaults.items[0]);
             showToast(tab === 'text' ? 'Text settings reset' : 'Bubble settings reset', () => apply(before));
         }
+
+        // ══════════════════════════════════════════════════════════════════════════
+        // ACCESSIBILITY
+        // ══════════════════════════════════════════════════════════════════════════
+        // Tell screen readers about something that changed on screen
+        let announceTimer;
+        function announce(message) {
+            const box = document.getElementById('announcer');
+            box.textContent = '';
+            clearTimeout(announceTimer);
+            announceTimer = setTimeout(() => { box.textContent = message; }, 80);
+        }
+
+        // Keep the keyboard and screen readers inside the start screen or About
+        function setBackgroundInert(on) {
+            document.querySelectorAll('.bar, #stage, #controls-drawer, #toast, #update-banner')
+                .forEach(el => { el.inert = on; });
+        }
+
+        const focusActiveTab = () => document.querySelector(`[data-tab="${activeTab}"]`).focus({ preventScroll: true });
+
+        function getColorName(color) {
+            const match = COLORS.find(([value]) => value === color.toUpperCase());
+            return match ? match[1].toLowerCase() : 'custom colour';
+        }
+
+        // Moving and resizing without dragging: buttons on the Text tab, and the keyboard
+        let placeTimer;
+        function moveWord(dx, dy) {
+            const item = getSelectedItem();
+            if (!item) return;
+            const { width, height } = state.canvas;
+            item.x = dx === null ? width / 2 : Math.min(Math.max(item.x + dx, 0), width);
+            item.y = dy === null ? height / 2 : Math.min(Math.max(item.y + dy, 0), height);
+            positionItem(item);
+            clearTimeout(placeTimer);
+            placeTimer = setTimeout(() => announce(
+                `${Math.round(item.x / width * 100)}% across, ${Math.round(item.y / height * 100)}% down`), 400);
+        }
+
+        document.querySelectorAll('[data-move]').forEach(button => {
+            const [dx, dy] = JSON.parse(button.dataset.move);
+            button.addEventListener('click', () => moveWord(dx, dy));
+        });
+
+        canvasArea.addEventListener('focusin', (e) => {
+            if (!e.target.matches('.word-item')) return;
+            const id = +e.target.dataset.itemId;
+            if (id !== state.selectedItemId) selectItem(id);
+        });
+
+        canvasArea.addEventListener('keydown', (e) => {
+            if (!e.target.matches('.word-item') || e.ctrlKey || e.metaKey || e.altKey) return;
+            const item = getSelectedItem();
+            if (!item) return;
+            const step = e.shiftKey ? 50 : 10;
+            const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+            if (moves[e.key]) {
+                moveWord(...moves[e.key]);
+            } else if (['+', '=', '-', '_'].includes(e.key)) {
+                const change = e.key === '+' || e.key === '=' ? 5 : -5;
+                item.fontSize = Math.min(Math.max(Math.round(item.fontSize) + change, +fontSizeRange.min), +fontSizeRange.max);
+                renderItem(item);
+                syncControlsToSelectedItem();
+                announce(`Size ${item.fontSize}`);
+            } else if (e.key === 'Enter' || e.key === 'F2') {
+                startEditingWord(item);
+            } else if (e.key === 'Delete' || e.key === 'Backspace') {
+                deleteSelectedWord();
+                const next = document.querySelector('.word-item.selected');
+                if (next) next.focus({ preventScroll: true }); else focusActiveTab();
+            } else {
+                return;
+            }
+            e.preventDefault();
+        });
+
+        // The browser may scroll to a focused word; the canvas has its own panning instead
+        displayArea.addEventListener('scroll', () => { displayArea.scrollLeft = displayArea.scrollTop = 0; });
+
+        window.addEventListener('keydown', (e) => {
+            const toast = document.getElementById('toast');
+            const typing = e.target.isContentEditable || /^(TEXTAREA|INPUT)$/.test(e.target.tagName) && e.target.type !== 'range';
+            // Ctrl+Z does what the Undo button in the message does
+            if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !typing &&
+                !toast.hidden && !toast.querySelector('button').hidden) {
+                e.preventDefault();
+                toast.querySelector('button').click();
+            }
+        });
+
+        // iPhones and iPads: the page follows the text size chosen in Settings.
+        // Very large sizes are held back so that the controls still fit.
+        function limitTextSize() {
+            htmlEl.style.fontSize = '';
+            if (parseFloat(getComputedStyle(htmlEl).fontSize) > 24) htmlEl.style.fontSize = '24px';
+        }
+        limitTextSize();
+        window.addEventListener('pageshow', limitTextSize);
 
         // ══════════════════════════════════════════════════════════════════════════
         // ADD / DELETE WORDS
@@ -2623,6 +2920,10 @@
             fg.style.opacity = '1';
             fg.setAttribute('contenteditable', 'plaintext-only');
             if (!fg.isContentEditable) fg.setAttribute('contenteditable', 'true'); // older browsers
+            fg.removeAttribute('aria-hidden');
+            fg.setAttribute('role', 'textbox');
+            fg.setAttribute('aria-multiline', 'true');
+            fg.setAttribute('aria-label', 'Word or phrase');
             fg.focus();
 
             // Select all text automatically for quick typing replacement
@@ -2642,7 +2943,8 @@
             };
 
             const finishEditing = () => {
-                fg.removeAttribute('contenteditable');
+                ['contenteditable', 'role', 'aria-multiline', 'aria-label'].forEach(name => fg.removeAttribute(name));
+                fg.setAttribute('aria-hidden', 'true');
                 // iPhones can leave the page shifted after the keyboard closes
                 window.scrollTo(0, 0);
                 fg.removeEventListener('input', inputHandler);
@@ -2663,6 +2965,7 @@
                 if (ke.key === 'Escape' || (ke.key === 'Enter' && !ke.shiftKey)) {
                     ke.preventDefault();
                     fg.blur();
+                    itemEl.focus({ preventScroll: true });
                 }
             };
 
@@ -2805,9 +3108,9 @@
             return Math.hypot(touches[0].pageX - touches[1].pageX, touches[0].pageY - touches[1].pageY);
         }
 
-        // Stop Safari from zooming the whole page
+        // Pinching the picture zooms the picture; anywhere else it zooms the page
         ['gesturestart', 'gesturechange'].forEach(type =>
-            document.addEventListener(type, (e) => e.preventDefault(), { passive: false }));
+            displayArea.addEventListener(type, (e) => e.preventDefault(), { passive: false }));
         document.addEventListener('focusout', () => setTimeout(() => {
             if (!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) window.scrollTo(0, 0);
         }, 100));
@@ -2870,8 +3173,9 @@
         async function exportPNG() {
             const label = document.getElementById('export-btn-label');
             const button = label.closest('button');
-            if (button.disabled) return;
-            button.disabled = true;
+            // Not 'disabled', which would make the keyboard lose its place
+            if (button.getAttribute('aria-disabled') === 'true') return;
+            button.setAttribute('aria-disabled', 'true');
             label.textContent = 'Saving\u2026';
             try {
                 const items = state.items.filter(i => i.text.trim());
@@ -2916,7 +3220,7 @@
                 console.error('Export error:', e);
                 showToast('Could not save: ' + e.message);
             } finally {
-                button.disabled = false;
+                button.removeAttribute('aria-disabled');
                 label.textContent = 'Save';
             }
         }
@@ -3093,9 +3397,12 @@
         });
 
         // Splash screen
+        setBackgroundInert(true);
         function dismissSplash() {
             const splash = document.getElementById('splash-screen');
             if (splash) {
+                setBackgroundInert(false);
+                focusActiveTab();
                 splash.style.opacity = '0';
                 splash.style.pointerEvents = 'none';
                 setTimeout(() => splash.remove(), 400);
