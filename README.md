@@ -2,7 +2,7 @@
 
 ## Quick Start
 
-1. **Generate Icons**: Open `generate-icons.html` in a browser and click the buttons to download `icon-192.png` and `icon-512.png`
+1. **Icons**: Already included. (`generate-icons.html` makes the older icon design, so it is not needed.)
 2. **Deploy**: Upload all files to your web server
 3. **Access**: Visit the app on your phone and use "Add to Home Screen"
 
@@ -11,9 +11,11 @@
 - `index.html` - Main application
 - `manifest.json` - PWA manifest
 - `service-worker.js` - Service worker for offline support and updates
-- `generate-icons.html` - Icon generator tool
-- `icon-192.png` - App icon (192x192) - *needs to be generated*
-- `icon-512.png` - App icon (512x512) - *needs to be generated*
+- `generate-icons.html` - Generator for the older icon design (not needed)
+- `icon-192.png` - App icon (192x192)
+- `icon-512.png` - App icon (512x512)
+- `icon-maskable-512.png` - App icon for Android, which cuts it to different shapes
+- `apple-touch-icon.png` - App icon for iPhone and iPad
 
 ## How to Deploy Updates
 
@@ -21,7 +23,7 @@ When you make changes to the app and want users to receive the update:
 
 1. **Update the version** in `service-worker.js`:
    ```javascript
-   const CACHE_NAME = 'word-bubbling-v1.0.1'; // Increment version
+   const CACHE_NAME = CACHE_PREFIX + 'v1.3.1'; // Increment version
    ```
 
 2. **Upload the changed files** to your server
@@ -32,13 +34,11 @@ When you make changes to the app and want users to receive the update:
 
 ## Important Notes
 
-### Service Worker Path
-The service worker is registered at `/service-worker.js`. Make sure:
-- If your app is NOT in the root directory, update the path in `index.html`:
-  ```javascript
-  navigator.serviceWorker.register('/your-subdirectory/service-worker.js')
-  ```
-- Update `start_url` in `manifest.json` accordingly
+### Hosting Location
+All paths are relative, so the app works from the root of a site or from any sub-folder without changes.
+
+### Offline Use
+After the first visit with an internet connection, the app (including its fonts and PNG export) works offline. If you change the font link in `index.html`, change `FONTS_URL` in `service-worker.js` to match.
 
 ### Testing Locally
 - Use a local server (not `file://`): `python -m http.server 8000`
@@ -57,7 +57,7 @@ The service worker is registered at `/service-worker.js`. Make sure:
 1. Make your code changes in `index.html`
 2. Increment the version in `service-worker.js`:
    ```javascript
-   const CACHE_NAME = 'word-bubbling-v1.0.2'; // New version
+   const CACHE_NAME = CACHE_PREFIX + 'v1.3.2'; // New version
    ```
 3. Deploy to your server
 4. Users will automatically be notified of the update
@@ -77,7 +77,7 @@ The service worker is registered at `/service-worker.js`. Make sure:
 - Check console for errors
 
 **Icons not appearing?**
-- Ensure icon files are generated and uploaded
+- Ensure all four icon files are uploaded
 - Verify paths in `manifest.json` match your server structure
 - Icons must be square PNG files
 

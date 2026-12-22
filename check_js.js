@@ -1,22 +1,18 @@
+// Checks every inline <script> in index.html for syntax errors: node check_js.js
 const fs = require('fs');
-const { execSync } = require('child_process');
-const html = fs.readFileSync('index.html', 'utf8');
+const path = require('path');
+const vm = require('vm');
+const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 
-// Find main script block (3rd <script>)
-let idx = 0, count = 0;
-while (count < 2) {
-    idx = html.indexOf('<script', idx) + 1;
-    count++;
+let failed = false;
+for (const match of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) {
+    const line = html.slice(0, match.index).split('\n').length;
+    try {
+        new vm.Script(match[1], { filename: 'index.html', lineOffset: line - 1 });
+        console.log(`✅ Script at line ${line}: no syntax errors`);
+    } catch (e) {
+        failed = true;
+        console.log(`❌ Script at line ${line}:\n${e.stack}`);
+    }
 }
-idx--; // back to start of 3rd <script>
-const scriptTagStart = html.indexOf('<script>', idx) + 8;
-const scriptEnd = html.indexOf('</script>', scriptTagStart);
-const script = html.substring(scriptTagStart, scriptEnd);
-
-fs.writeFileSync('test_script.js', script);
-try {
-    execSync('node --check test_script.js', { encoding: 'utf8', stdio: 'pipe' });
-    console.log('✅ No syntax errors!');
-} catch (e) {
-    console.log('❌ Error:', e.stderr || e.stdout);
-}
+process.exitCode = failed ? 1 : 0;

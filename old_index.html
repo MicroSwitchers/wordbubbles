@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#6366f1">
+    <meta name="description" content="Word Bubbling tool using the Dr. Roman-Lantzy Method for visual learning">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Word Bubbling">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <title>Word Bubbling - Dr. Roman-Lantzy Method</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        slate: { 950: '#020617' }
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                        lexend: ['Lexend', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lexend:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lexend', sans-serif;
+            overscroll-behavior: none;
+        }
+
+        /* ── Contour filter system (unchanged) ── */
+        .text-cell-contour {
+            position: relative;
+            z-index: 10;
+            transform: translateZ(0);
+            -webkit-font-smoothing: antialiased;
+            filter: var(--contour-filter-combined);
+            text-rendering: geometricPrecision;
+            color: transparent;
+            /* SourceGraphic is provided by the filter if needed, or we just rely on the element's color */
+        }
+
+        .text-cell-contour::after,
+        .text-cell-contour::before {
+            display: none;
+        }
+
+        /* ── Word display ── */
+        #word-display {
+            white-space: pre;
+            word-break: normal;
+            overflow-wrap: normal;
+            max-width: none;
+        }
+
+        /* ── Toggle switch ── */
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #cbd5e1;
+            transition: 0.25s;
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background: white;
+            transition: 0.25s;
+            border-radius: 50%;
+        }
+
+        .dark .toggle-slider {
+            background-color: #475569;
+        }
+
+        input:checked+.toggle-slider {
+            background-color: #6366f1;
+        }
+
+        input:checked+.toggle-slider:before {
+            transform: translateX(20px);
+        }
+
+        /* ── Custom range slider ── */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 4px;
+            border-radius: 2px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #6366f1;
+            cursor: pointer;
+            box-shadow: 0 1px 4px rgba(99, 102, 241, 0.4);
+            transition: transform 0.15s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border: none;
+            border-radius: 50%;
+            background: #6366f1;
+            cursor: pointer;
+        }
+
+        /* ── Update Banner ── */
+        .update-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #6366f1 0%, #818cf8 100%);
+            color: white;
+            padding: 1rem;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 9999;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .update-banner.show {
+            display: flex;
+        }
+
+        .update-banner button {
+            background: white;
+            color: #6366f1;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        /* ── DRAWER ── */
+        /* Mobile: bottom sheet */
+        #controls-drawer {
+            --peek-h: 248px;
+            --full-h: 68dvh;
+            height: var(--peek-h);
+            transition: height 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+            will-change: height;
+        }
+
+        #controls-drawer.drawer-expanded {
+            height: var(--full-h);
+        }
+
+        /* ── Dot grid background ── */
+        .dot-grid {
+            background-image: radial-gradient(rgba(99, 102, 241, 0.15) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+
+        /* ── Section label ── */
+        .section-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: #94a3b8;
+        }
+
+        .dark .section-label {
+            color: #64748b;
+        }
+
+        /* ── Color swatch button ── */
+        .color-btn {
+            touch-action: manipulation;
+            -webkit-user-select: none;
+            user-select: none;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .color-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .color-btn:active {
+            transform: scale(0.95);
+        }
+
+        .color-btn.selected {
+            box-shadow: 0 0 0 2px white, 0 0 0 4px #6366f1;
+        }
+
+        .dark .color-btn.selected {
+            box-shadow: 0 0 0 2px #1e293b, 0 0 0 4px #818cf8;
+        }
+
+        /* Prevent pull-to-refresh */
+        html,
+        body {
+            overscroll-behavior-y: none;
+        }
+
+        /* ── Safe areas ── */
+        .pb-safe {
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        /* ── Prevent text selection on controls ── */
+        button,
+        .toggle-switch,
+        .color-btn,
+        label {
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        /* ── Select element ── */
+        select {
+            -webkit-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 32px !important;
+        }
+
+        /* ── Scrollbar ── */
+        .custom-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 2px;
+        }
+
+        .dark .custom-scroll::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+
+        /* Desktop: right-side overlay drawer */
+        @media (min-width: 768px) {
+            #controls-drawer {
+                position: fixed;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                left: auto;
+                width: 320px;
+                height: 100% !important;
+                border-top: none !important;
+                border-left: 1px solid;
+                transform: translateX(105%);
+                transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+                will-change: transform;
+                box-shadow: -8px 0 32px rgba(0, 0, 0, 0.18);
+            }
+
+            #controls-drawer.drawer-expanded {
+                transform: translateX(0);
+            }
+
+            #drawer-handle {
+                display: none !important;
+            }
+
+            /* Pull-tab */
+            #drawer-tab {
+                display: flex;
+                position: fixed;
+                right: 0;
+                top: 50%;
+                transform: translateY(-50%);
+                z-index: 31;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                background: #6366f1;
+                color: white;
+                border: none;
+                border-radius: 10px 0 0 10px;
+                padding: 32px 12px;
+                cursor: pointer;
+                box-shadow: -4px 0 18px rgba(99, 102, 241, 0.35);
+                transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s;
+                -webkit-user-select: none;
+                user-select: none;
+            }
+
+            #drawer-tab:hover {
+                background: #4f46e5;
+            }
+
+            #drawer-tab.open {
+                right: 320px;
+            }
+
+            #drawer-tab .tab-chevron {
+                transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+            #drawer-tab.open .tab-chevron {
+                transform: rotate(180deg);
+            }
+
+            /* Hide the header gear button on desktop */
+            #settings-gear-btn {
+                display: none !important;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            #controls-drawer {
+                width: 384px;
+            }
+
+            #drawer-tab.open {
+                right: 384px;
+            }
+        }
+
+        /* Landscape short screen: reduce peek so more canvas is visible */
+        @media (max-height: 500px) and (orientation: landscape) {
+            #controls-drawer {
+                --peek-h: 120px;
+                --full-h: 85dvh;
+            }
+        }
+
+        /* On md+ give the canvas area a right-gutter so the word can't hide behind the pull-tab */
+        @media (min-width: 768px) {
+            #display-area {
+                padding-right: 56px !important;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            #display-area {
+                padding-right: 56px !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="h-[100dvh] w-screen overflow-hidden bg-black text-slate-100">
+
+
+    <!-- SPLASH SCREEN -->
+    <div id="splash-screen"
+        class="fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-white dark:bg-slate-950 transition-opacity duration-700 pointer-events-none">
+        <div
+            class="w-24 h-24 sm:w-32 sm:h-32 rounded-3xl bg-indigo-600 flex items-center justify-center shadow-2xl shadow-indigo-500/30 mb-6 drop-shadow-xl animate-pulse">
+            <span class="text-white font-black text-4xl sm:text-6xl font-[Lexend]">W
+            </span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight animate-bounce">Word
+            Bubbling
+        </h1>
+        <p class="text-sm font-medium text-slate-500 dark:text-slate-400 mt-2">Dr. Roman-Lantzy Method
+        </p>
+    </div>
+    <!-- Update Banner -->
+    <div id="update-banner" class="update-banner">
+        <div><strong>Update Available !</strong>
+            <p class="text-sm mt-1">A new version is ready to install.
+            </p>
+        </div>
+        <button onclick="updateApp()">Update Now
+        </button>
+    </div>
+    <!-- ═══════════════════════════════════════════════════ ABOUT MODAL ════════════════════════════════════════════════════ -->
+    <div id="about-modal"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+        <div
+            class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-w-lg w-full max-h-[88vh] overflow-y-auto border border-slate-200 dark:border-slate-700 flex flex-col">
+            <div
+                class="p-5 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center sticky top-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur z-10">
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">About Word Bubbling
+                </h2>
+                <button onclick="toggleAbout()"
+                    class="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div class="p-5 space-y-5 text-sm text-slate-600 dark:text-slate-300">
+                <p><strong class="text-slate-900 dark:text-white">Word Bubbling</strong>is a tool designed to create
+                    high-contrast,
+                    outline-bubbled text based on the Roman-Lantzy method for CVI (Cortical Visual Impairment).
+                </p>
+                <p>It helps children with CVI focus on words by reducing visual clutter and emphasising word shape
+                    through high-contrast contours.
+                </p>
+                <div class="border-t border-slate-200 dark:border-slate-800 pt-4">
+                    <h3 class="font-bold text-slate-900 dark:text-white mb-3">Fonts & Licenses
+                    </h3>
+                    <div class="space-y-3">
+                        <div>
+                            <h4 class="font-semibold text-slate-800 dark:text-slate-100 text-xs">Inter
+                            </h4>
+                            <p class="text-xs text-slate-400">Copyright (c) 2016-2020 The Inter Project Authors. SIL
+                                Open Font License 1.1.
+                            </p>
+                        </div>
+                        <div>
+                            <h4 class="font-semibold text-slate-800 dark:text-slate-100 text-xs">Lexend
+                            </h4>
+                            <p class="text-xs text-slate-400">Copyright 2019 The Lexend Project Authors. SIL Open Font
+                                License 1.1.
+                            </p>
+                        </div>
+                        <a href="https://openfontlicense.org/" target="_blank"
+                            class="inline-block text-xs text-indigo-500 hover:underline">Read full OFL license →</a>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 border-t border-slate-200 dark:border-slate-800">
+                <button onclick="toggleAbout()"
+                    class="w-full py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors text-sm">Close
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- ═══════════════════════════════════════════════════ MAIN LAYOUT: flex-col on mobile,
+        flex-row on md+════════════════════════════════════════════════════ -->
+    <div class="flex flex-col h-full w-full overflow-hidden">
+        <!-- ────────────────────────────────────────── PREVIEW AREA ─────────────────────────────────────────── -->
+        <div
+            class="flex-1 min-h-0 relative bg-white dark:bg-black transition-colors duration-300 overflow-hidden dot-grid">
+            <!-- Theme toggle — top-LEFT,
+        always visible even when right drawer is open -->
+            <div class="absolute top-0 left-0 z-10 p-3 md:p-5 pointer-events-none">
+                <button onclick="toggleTheme()"
+                    class="pointer-events-auto w-9 h-9 md:w-10 md:h-10 flex items-center justify-center bg-white/80 dark:bg-slate-900/75 backdrop-blur-md rounded-xl shadow-sm border border-white/60 dark:border-slate-700/50 hover:scale-105 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    aria-label="Toggle theme">
+                    <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 hidden text-amber-400"
+                        fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                    <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-indigo-400" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                    </svg>
+                </button>
+            </div>
+            <!-- Settings gear — top-RIGHT (mobile only; desktop uses the pull-tab) -->
+            <div class="absolute top-0 right-0 z-10 p-3 md:p-5 pointer-events-none">
+                <button id="settings-gear-btn" onclick="toggleDrawer()"
+                    class="pointer-events-auto w-9 h-9 md:w-10 md:h-10 flex items-center justify-center bg-white/80 dark:bg-slate-900/75 backdrop-blur-md rounded-xl shadow-sm border border-white/60 dark:border-slate-700/50 hover:scale-105 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    aria-label="Toggle settings">
+                    <svg class="h-4 w-4 text-slate-600 dark:text-slate-300" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                </button>
+            </div>
+            <!-- Word display -->
+            <div id="display-area"
+                class="absolute inset-0 flex items-center justify-center p-6 md:p-10 overflow-hidden touch-none"
+                style="padding-right: 56px;">
+                <div id="transform-container" class="relative flex items-center justify-center">
+                    <div id="composite-group" class="relative flex items-center justify-center"
+                        style="isolation: isolate;">
+                        <div id="word-display-bg"
+                            class="font-extrabold text-center select-none text-cell-contour text-black"
+                            data-text="Bubbling"
+                            style="line-height: 1.1; white-space: pre; word-break: normal; position: relative; z-index: 1;">
+                            Bubbling
+                        </div>
+                        <!-- eraser-canvas sits ABOVE the highlight (z-index:2) but BELOW the text (z-index:3). It paints strokes in the exact live background colour so it visually covers the red bubble. --><canvas
+                            id="eraser-canvas" width="4000" height="4000"
+                            class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+                            style="z-index: 2;"></canvas>
+                        <div id="word-display-fg"
+                            class="font-extrabold text-center select-none absolute inset-0 text-black dark:text-white pointer-events-none"
+                            style="line-height: 1.1; white-space: pre; word-break: normal; display: flex; align-items: center; justify-content: center; z-index: 3;">
+                            Bubbling
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- ────────────────────────────────────────── CONTROLS PANEL (bottom drawer on mobile, overlay drawer on desktop) ─────────────────────────────────────────── -->
+        <!-- Desktop pull-tab (hidden on mobile) -->
+        <button id="drawer-tab" onclick="toggleDrawer()" aria-label="Toggle settings panel">
+            <svg class="tab-chevron w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+        </button>
+        <div id="controls-drawer"
+            class="
+ w-full flex-shrink-0 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 shadow-2xl z-30 flex flex-col overflow-hidden pb-safe ">
+
+
+            <!-- ── Drawer handle (mobile only) ── -->
+            <button id="drawer-handle" onclick="toggleDrawer()"
+                class="md:hidden w-full flex flex-col items-center justify-center py-2.5 flex-shrink-0 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors active:bg-slate-100 dark:active:bg-slate-800"
+                aria-label="Toggle controls">
+                <div class="w-8 h-1 rounded-full bg-slate-300 dark:bg-slate-600">
+                </div>
+                <div id="drawer-chevron" class="mt-1 text-slate-400 transition-transform duration-300">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+                    </svg>
+                </div>
+            </button>
+            <!-- ── Scrollable content ── -->
+            <div class="flex-1 overflow-y-auto custom-scroll overscroll-contain">
+                <div class="p-4 md:p-5 space-y-5">
+                    <!-- TEXT INPUT -->
+                    <div class="space-y-1.5">
+                        <label for="text-input" class="section-label">Word / Text
+                        </label>
+                        <textarea id="text-input" rows="2"
+                            class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-slate-900 dark:text-white font-bold text-lg transition-all resize-none placeholder-slate-400"
+                            placeholder="Type a word…">Bubbling
+</textarea>
+                    </div>
+                    <!-- BUBBLE COLOR -->
+                    <div class="space-y-2">
+                        <span class="section-label">Bubble colour
+                        </span>
+                        <div class="grid grid-cols-6 gap-2">
+                            <button onclick="setBubbleColor('#ef4444', this)"
+                                class="color-btn w-full aspect-square rounded-xl bg-red-500 ring-2 ring-transparent ring-offset-2 ring-offset-white dark:ring-offset-slate-900 focus:outline-none"
+                                title="Red">
+                            </button>
+                            <button onclick="setBubbleColor('#eab308', this)"
+                                class="color-btn w-full aspect-square rounded-xl bg-yellow-500 ring-2 ring-transparent ring-offset-2 ring-offset-white dark:ring-offset-slate-900 focus:outline-none"
+                                title="Yellow">
+                            </button>
+                            <button onclick="setBubbleColor('#22c55e', this)"
+                                class="color-btn w-full aspect-square rounded-xl bg-green-500 ring-2 ring-transparent ring-offset-2 ring-offset-white dark:ring-offset-slate-900 focus:outline-none"
+                                title="Green">
+                            </button>
+                            <button onclick="setBubbleColor('#3b82f6', this)"
+                                class="color-btn w-full aspect-square rounded-xl bg-blue-500 ring-2 ring-transparent ring-offset-2 ring-offset-white dark:ring-offset-slate-900 focus:outline-none"
+                                title="Blue">
+                            </button>
+                            <button onclick="setBubbleColor('#f97316', this)"
+                                class="color-btn w-full aspect-square rounded-xl bg-orange-500 ring-2 ring-transparent ring-offset-2 ring-offset-white dark:ring-offset-slate-900 focus:outline-none"
+                                title="Orange">
+                            </button>
+                            <button onclick="setBubbleColor('#8b5cf6', this)"
+                                class="color-btn w-full aspect-square rounded-xl bg-violet-500 ring-2 ring-transparent ring-offset-2 ring-offset-white dark:ring-offset-slate-900 focus:outline-none"
+                                title="Violet">
+                            </button>
+                        </div>
+                    </div>
+                    <!-- TRANSPARENT BG TOGGLE+DOWNLOAD -->
+                    <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800 rounded-xl px-3 py-2.5">
+                        <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">Transparent PNG Export
+                        </p>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="transparent-bg">
+                            <span class="toggle-slider">
+                            </span>
+                        </label>
+                    </div>
+                    <button onclick="exportPNG()"
+                        class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] text-white font-bold rounded-xl shadow-md hover:shadow-indigo-500/30 transition-all flex items-center justify-center gap-2 text-sm">
+                        <svg class="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                            stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        <span id="export-btn-label">
+                        </span>Download PNG
+                        </span>
+                    </button>
+                    <!-- DIVIDER -->
+                    <div class="border-t border-slate-100 dark:border-slate-800">
+                    </div>
+                    <!-- TYPOGRAPHY -->
+                    <div class="space-y-2">
+                        <span class="section-label">Typography
+                        </span>
+                        <div class="grid grid-cols-2 gap-2">
+                            <select id="font-family"
+                                class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="Inter">Inter</option>
+                                <option value="Lexend" selected>Lexend</option>
+                            </select>
+                            <select id="font-weight"
+                                class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-white font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </select>
+                        </div>
+                    </div>
+                    <!-- SLIDERS GROUP -->
+                    <div class="space-y-4">
+                        <!-- Thickness -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="section-label">Thickness
+                                </span>
+                                <span id="thickness-val"
+                                    class="text-[10px] font-mono font-bold text-indigo-500 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 px-1.5 py-0.5 rounded-md">8px
+                                </span>
+                            </div>
+                            <p class="text-[10px] text-slate-400 -mt-1 mb-1 leading-tight">Controls the width of the
+                                outer colored bubble.
+                            </p>
+                            <input type="range" id="thickness-range" min="4" max="24" step="1" value="8"
+                                class="w-full bg-slate-200 dark:bg-slate-700">
+                        </div>
+                        <!-- Gap -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="section-label">Gap
+                                </span>
+                                <span id="gap-val"
+                                    class="text-[10px] font-mono font-bold text-indigo-500 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 px-1.5 py-0.5 rounded-md">2px
+                                </span>
+                            </div>
+                            <p class="text-[10px] text-slate-400 -mt-1 mb-1 leading-tight">Distance between the text and
+                                the
+                                outline</p>
+                            <input type="range" id="gap-range" min="0" max="30" value="2"
+                                class="w-full bg-slate-200 dark:bg-slate-700">
+                        </div>
+                        <!-- Contour Relax -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="section-label">Contour Relax
+                                </span>
+                                <span id="contour-relax-val"
+                                    class="text-[10px] font-mono font-bold text-indigo-500 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 px-1.5 py-0.5 rounded-md">0.08
+                                </span>
+                            </div>
+                            <p class="text-[10px] text-slate-400 -mt-1 mb-1 leading-tight">Smoothes out the sharp inner
+                                corners of the bubble generated around the word.
+                            </p>
+                            <input type="range" id="contour-relax-range" min="0" max="0.45" step="0.01" value="0.08"
+                                class="w-full bg-slate-200 dark:bg-slate-700">
+                        </div>
+                        <!-- Scale / Zoom removed from here -->
+                        <!-- Line Height -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="section-label">Line Height
+                                    <span class="lowercase normal-case text-slate-400 font-normal">(Multi-line)
+                                    </span></span>
+                                <span id="line-height-val"
+                                    class="text-[10px] font-mono font-bold text-indigo-500 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 px-1.5 py-0.5 rounded-md">1.1
+                                </span>
+                            </div>
+                            <p class="text-[10px] text-slate-400 -mt-1 mb-1 leading-tight">Adjusts vertical spacing when
+                                you have multiple lines of text.
+                            </p>
+                            <input type="range" id="line-height-range" min="0.8" max="2.0" step="0.1" value="1.1"
+                                class="w-full bg-slate-200 dark:bg-slate-700">
+                        </div>
+                    </div>
+                    <!-- TOGGLES -->
+                    <div class="space-y-3 pt-1">
+                        <!-- Edge style -->
+                        <div
+                            class="flex items-center justify-between bg-slate-50 dark:bg-slate-800 rounded-xl px-3 py-2.5">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">Edge Style
+                                </p>
+                                <div class="flex gap-2 mt-0.5">
+                                    <span id="label-smooth"
+                                        class="text-[10px] font-bold text-indigo-500 dark:text-indigo-400 transition-colors">Smooth
+                                    </span>
+                                    <span id="label-sharp" class="text-[10px] text-slate-400 transition-colors">Sharp
+                                    </span>
+                                </div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="sharp-outline">
+                                <span class="toggle-slider">
+                                </span>
+                            </label>
+                        </div>
+                        <!-- Fill text -->
+                        <div
+                            class="flex items-center justify-between bg-slate-50 dark:bg-slate-800 rounded-xl px-3 py-2.5">
+                            <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">Fill Text
+                            </p>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="show-text" checked>
+                                <span class="toggle-slider">
+                                </span>
+                            </label>
+                        </div>
+                        <div class="space-y-2 pt-4 border-t border-slate-100 dark:border-slate-800">
+                            <div class="flex justify-between items-center">
+                                <span class="section-label">View Zoom
+                                </span>
+                                <span id="zoom-val"
+                                    class="text-[10px] font-mono font-bold text-indigo-500 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 px-1.5 py-0.5 rounded-md">100%
+                                </span>
+                            </div>
+                            <p class="text-[10px] text-slate-400 mb-2 leading-tight">Adjust the display size (does not
+                                affect exported image).
+                            </p>
+                            <input type="range" id="zoom-range" min="0.2" max="2.0" step="0.05" value="1.0"
+                                class="w-full bg-slate-200 dark:bg-slate-700">
+                        </div>
+                        <!-- Erase Highlighting -->
+                        <div class="flex flex-col bg-slate-50 dark:bg-slate-800 rounded-xl px-3 py-2.5">
+                            <div class="flex items-center justify-between">
+                                <p class="text-xs font-semibold text-slate-700 dark:text-slate-200">Erase Highlighting
+                                </p>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="erase-mode">
+                                    <span class="toggle-slider">
+                                    </span>
+                                </label>
+                            </div>
+                            <div id="erase-tools"
+                                class="hidden mt-3 flex flex-col gap-2 border-t border-slate-200 dark:border-slate-700 pt-3">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-[10px] uppercase font-bold text-slate-500">Brush Size
+                                    </span>
+                                    <span id="brush-size-val"
+                                        class="text-[10px] font-mono font-bold text-indigo-500 bg-indigo-50 dark:bg-indigo-950/50 px-1.5 py-0.5 rounded-md">30px
+                                    </span>
+                                </div>
+                                <input type="range" id="brush-size-range" min="5" max="100" step="1" value="30"
+                                    class="w-full bg-slate-200 dark:bg-slate-700">
+                                <button id="clear-eraser-btn"
+                                    class="mt-2 w-full py-1.5 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 text-xs font-bold rounded-lg transition-colors hover:bg-red-200 dark:hover:bg-red-900/50 active:scale-[0.98]">Clear
+                                    Eraser
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- FOOTER ACTIONS -->
+                    <div
+                        class="pt-1 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-3">
+                        <button onclick="toggleAbout()"
+                            class="text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-indigo-500 dark:hover:text-indigo-400 transition-colors">About
+                            & License
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Hidden SVG filters for export (required by export logic) -->
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute">
+        <defs></defs>
+    </svg>
+    <script>
+        // ── State ──────────────────────────────────────────────────────────────
+        let state = {
+            text: "Bubbling",
+            color: "#ef4444",
+            thickness: 8,
+            gap: 2,
+            sharp: false,
+            font: 'Lexend',
+            weight: 700,
+            lineHeight: 1.1,
+            showText: true,
+            contourRelax: 0.08,
+            zoom: 1.0,
+            x: 0,
+            y: 0,
+            eraseMode: false,
+            brushSize: 30,
+            strokes: []
+        };
+
+        const fontConfig = {
+            'Inter': [
+                { label: 'Regular', value: 400 },
+                { label: 'Medium', value: 500 },
+                { label: 'Bold', value: 700 },
+                { label: 'Extra Bold', value: 800 },
+                { label: 'Black', value: 900 }
+            ],
+            'Lexend': [
+                { label: 'Light', value: 300 },
+                { label: 'Regular', value: 400 },
+                { label: 'Medium', value: 500 },
+                { label: 'Semi Bold', value: 600 },
+                { label: 'Bold', value: 700 },
+                { label: 'Extra Bold', value: 800 },
+                { label: 'Black', value: 900 }
+            ]
+        };
+
+        // ── DOM Elements ───────────────────────────────────────────────────────
+        const displayBg = document.getElementById('word-display-bg');
+        const displayFg = document.getElementById('word-display-fg');
+        const transformContainer = document.getElementById('transform-container');
+        const compositeGroup = document.getElementById('composite-group');
+        const eraserCanvas = document.getElementById('eraser-canvas');
+        const eraserCtx = eraserCanvas.getContext('2d');
+        const textInput = document.getElementById('text-input');
+        const thicknessRange = document.getElementById('thickness-range');
+        const thicknessVal = document.getElementById('thickness-val');
+        const gapRange = document.getElementById('gap-range');
+        const gapVal = document.getElementById('gap-val');
+        const iconSun = document.getElementById('icon-sun');
+        const iconMoon = document.getElementById('icon-moon');
+        const html = document.documentElement;
+        const transparentBgCheck = document.getElementById('transparent-bg');
+        const sharpOutlineCheck = document.getElementById('sharp-outline');
+        const labelSmooth = document.getElementById('label-smooth');
+        const labelSharp = document.getElementById('label-sharp');
+        const fontFamilySelect = document.getElementById('font-family');
+        const fontWeightSelect = document.getElementById('font-weight');
+        const lineHeightRange = document.getElementById('line-height-range');
+        const lineHeightVal = document.getElementById('line-height-val');
+        const showTextCheck = document.getElementById('show-text');
+        const contourRelaxRange = document.getElementById('contour-relax-range');
+        const contourRelaxVal = document.getElementById('contour-relax-val');
+        const zoomRange = document.getElementById('zoom-range');
+        const zoomVal = document.getElementById('zoom-val');
+        const eraseModeCheck = document.getElementById('erase-mode');
+        const eraseTools = document.getElementById('erase-tools');
+        const brushSizeRange = document.getElementById('brush-size-range');
+        const brushSizeVal = document.getElementById('brush-size-val');
+        const clearEraserBtn = document.getElementById('clear-eraser-btn');
+        const aboutModal = document.getElementById('about-modal');
+        const drawer = document.getElementById('controls-drawer');
+        const drawerChevron = document.getElementById('drawer-chevron');
+        const displayArea = document.getElementById('display-area');
+
+        // ── Drawer logic ───────────────────────────────────────────────────────
+        let drawerExpanded = false;
+        const drawerTab = document.getElementById('drawer-tab');
+
+        function toggleDrawer() {
+            drawerExpanded = !drawerExpanded;
+            drawer.classList.toggle('drawer-expanded', drawerExpanded);
+            drawerChevron.style.transform = drawerExpanded ? 'rotate(180deg)' : '';
+            if (drawerTab) drawerTab.classList.toggle('open', drawerExpanded);
+        }
+
+        function closeDrawer() {
+            drawerExpanded = false;
+            drawer.classList.remove('drawer-expanded');
+            drawerChevron.style.transform = '';
+            if (drawerTab) drawerTab.classList.remove('open');
+        }
+
+        // ── Initialise selected color ──────────────────────────────────────────
+        document.querySelector('.color-btn[title="Red"]').classList.add('ring-indigo-500', 'ring-offset-2');
+        document.querySelector('.color-btn[title="Red"]').classList.remove('ring-transparent');
+
+        // ── Theme ──────────────────────────────────────────────────────────────
+        function toggleTheme() {
+            html.classList.toggle('dark');
+            updateThemeIcon();
+            updateDisplay();
+            // Redraw immediately — bgColor is derived from the dark class, not computed style,
+            // so it's always correct with zero delay.
+            redrawEraserCanvas();
+        }
+
+        function updateThemeIcon() {
+            const dark = html.classList.contains('dark');
+            iconSun.classList.toggle('hidden', !dark);
+            iconMoon.classList.toggle('hidden', dark);
+        }
+
+        // ── About modal ────────────────────────────────────────────────────────
+        function toggleAbout() {
+            const hidden = aboutModal.classList.contains('hidden');
+            if (hidden) {
+                aboutModal.classList.remove('hidden');
+                aboutModal.classList.add('flex');
+            } else {
+                aboutModal.classList.add('hidden');
+                aboutModal.classList.remove('flex');
+            }
+        }
+
+        // ── Font weights ───────────────────────────────────────────────────────
+        function updateWeightOptions() {
+            const weights = fontConfig[state.font];
+            fontWeightSelect.innerHTML = '';
+            let matchFound = false;
+            weights.forEach(w => {
+                const option = document.createElement('option');
+                option.value = w.value;
+                option.textContent = w.label;
+                if (w.value === state.weight) { option.selected = true; matchFound = true; }
+                fontWeightSelect.appendChild(option);
+            });
+            if (!matchFound) {
+                const def = weights.find(w => w.value === 900) || weights.find(w => w.value === 700) || weights[0];
+                state.weight = def.value;
+                fontWeightSelect.value = state.weight;
+            }
+        }
+
+        // ── Filter helpers ─────────────────────────────────────────────────────
+        function getAdaptiveCloseRadius(weight, outlineRadius, fontSize) {
+            const fsv = parseFloat(fontSize) || 100;
+            return Math.max(fsv * state.contourRelax, 0);
+        }
+
+        const REFERENCE_FONT_SIZE = 96;
+
+        function scaleRadius(sliderValue, currentFontSize) {
+            const scale = (parseFloat(currentFontSize) || REFERENCE_FONT_SIZE) / REFERENCE_FONT_SIZE;
+            return Math.max(sliderValue * scale, 0.5);
+        }
+
+        function buildExpandedShape(radius, contourRadius, sharp, prefix) {
+            if (contourRadius > 0) {
+                const cBlur = Math.max(contourRadius / 4, 0.6);
+                if (sharp) {
+                    return {
+                        xml: `<feMorphology operator="dilate" radius="${contourRadius}" in="SourceAlpha" result="${prefix}_cr1" /><feMorphology operator="erode" radius="${contourRadius}" in="${prefix}_cr1" result="${prefix}_cr2" /><feMorphology operator="dilate" radius="${radius}" in="${prefix}_cr2" result="${prefix}_exp" />`,
+                        result: `${prefix}_exp`
+                    };
+                } else {
+                    return {
+                        xml: `<feMorphology operator="dilate" radius="${contourRadius}" in="SourceAlpha" result="${prefix}_cr1" /><feMorphology operator="erode" radius="${contourRadius}" in="${prefix}_cr1" result="${prefix}_cr2" /><feGaussianBlur stdDeviation="${cBlur}" in="${prefix}_cr2" result="${prefix}_crBlur" /><feComponentTransfer in="${prefix}_crBlur" result="${prefix}_crRelaxed"><feFuncA type="linear" slope="30" intercept="-14" /></feComponentTransfer><feMorphology operator="dilate" radius="${radius}" in="${prefix}_crRelaxed" result="${prefix}_exp" />`,
+                        result: `${prefix}_exp`
+                    };
+                }
+            } else {
+                return {
+                    xml: `<feMorphology operator="dilate" radius="${radius}" in="SourceAlpha" result="${prefix}_exp" />`,
+                    result: `${prefix}_exp`
+                };
+            }
+        }
+
+        function getFilterContent(radius, color, _unused = false, sharp = false, fontSize = '100px', prefix = 'gf', closeRadiusOverride = null, suffix = '') {
+            const contourRadius = closeRadiusOverride !== null ? closeRadiusOverride : getAdaptiveCloseRadius(state.weight, radius, fontSize);
+            const aaBlur = Math.max(radius * 0.12, 0.4);
+            const AA_SLOPE = 8;
+            const AA_OFFSET = -3.5;
+            const { xml: shapeXml, result: expandedNode } = buildExpandedShape(radius, contourRadius, sharp, prefix);
+            const resultAttr = suffix ? ` result="${suffix}"` : '';
+            if (sharp) {
+                return `${shapeXml}<feFlood flood-color="${color}" result="${prefix}_col" /><feComposite operator="in" in="${prefix}_col" in2="${expandedNode}"${resultAttr} />`;
+            } else {
+                return `${shapeXml}<feGaussianBlur stdDeviation="${aaBlur}" in="${expandedNode}" result="${prefix}_aa" /><feComponentTransfer in="${prefix}_aa" result="${prefix}_shaped"><feFuncA type="linear" slope="${AA_SLOPE}" intercept="${AA_OFFSET}" /></feComponentTransfer><feFlood flood-color="${color}" result="${prefix}_col" /><feComposite operator="in" in="${prefix}_col" in2="${prefix}_shaped"${resultAttr} />`;
+            }
+        }
+
+        function getRingFilterContent(gapRadius, totalRadius, outlineColor, sharp = false, fontSize = '100px', suffix = '') {
+            const closeRadius = getAdaptiveCloseRadius(state.weight, totalRadius, fontSize);
+            const AA_SLOPE = 8;
+            const AA_OFFSET = -3.5;
+            const { xml: outerXml, result: outerNode } = buildExpandedShape(totalRadius, closeRadius, sharp, 'rf_o');
+            const { xml: innerXml, result: innerNode } = buildExpandedShape(gapRadius, closeRadius + totalRadius, sharp, 'rf_i');
+            const resultAttr = suffix ? ` result="${suffix}"` : '';
+            if (sharp) {
+                return `${outerXml}${innerXml}<feComposite operator="out" in="${outerNode}" in2="${innerNode}" result="ring" /><feFlood flood-color="${outlineColor}" result="rf_col" /><feComposite operator="in" in="rf_col" in2="ring"${resultAttr} />`;
+            } else {
+                const outerAA = Math.max(totalRadius * 0.12, 0.4);
+                const innerAA = Math.max(gapRadius * 0.12, 0.4);
+                return `${outerXml}${innerXml}<feGaussianBlur stdDeviation="${outerAA}" in="${outerNode}" result="rf_o_aa" /><feComponentTransfer in="rf_o_aa" result="rf_o_shaped"><feFuncA type="linear" slope="${AA_SLOPE}" intercept="${AA_OFFSET}" /></feComponentTransfer><feGaussianBlur stdDeviation="${innerAA}" in="${innerNode}" result="rf_i_aa" /><feComponentTransfer in="rf_i_aa" result="rf_i_shaped"><feFuncA type="linear" slope="${AA_SLOPE}" intercept="${AA_OFFSET}" /></feComponentTransfer><feComposite operator="out" in="rf_o_shaped" in2="rf_i_shaped" result="ring" /><feFlood flood-color="${outlineColor}" result="rf_col" /><feComposite operator="in" in="rf_col" in2="ring"${resultAttr} />`;
+            }
+        }
+
+        // ── setBubbleColor ────────────────────────────────────────────────────
+        function setBubbleColor(color, btn) {
+            state.color = color;
+            document.querySelectorAll('.color-btn').forEach(b => {
+                b.classList.remove('ring-indigo-500', 'ring-offset-2');
+                b.classList.add('ring-transparent');
+            });
+            if (btn) {
+                btn.classList.add('ring-indigo-500', 'ring-offset-2');
+                btn.classList.remove('ring-transparent');
+            }
+            updateDisplay();
+        }
+
+        // ── Color utility ─────────────────────────────────────────────────────
+        function hexToRgb(hex) {
+            var shorthandRegex = /^#?([a-f\d])([a-f\d])([a-f\d])$/i;
+            hex = hex.replace(shorthandRegex, (m, r, g, b) => r + r + g + g + b + b);
+            var result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? `rgb(${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)})` : hex;
+        }
+
+        // ── Font embedding ────────────────────────────────────────────────────
+        const fontCache = new Map();
+
+        async function getEmbeddedFont(fontFamily, fontWeight) {
+            const cacheKey = `${fontFamily}-${fontWeight}`;
+            if (fontCache.has(cacheKey)) return fontCache.get(cacheKey);
+            try {
+                const googleUrl = `https://fonts.googleapis.com/css2?family=${fontFamily.replace(' ', '+')}:wght@${fontWeight}&display=swap`;
+                const cssResp = await fetch(googleUrl);
+                const css = await cssResp.text();
+                const urlMatch = css.match(/url\(([^)]+)\)/);
+                if (!urlMatch) return null;
+                const fontUrl = urlMatch[1].replace(/['"]/g, '');
+                const fontResp = await fetch(fontUrl);
+                const fontBlob = await fontResp.blob();
+                return new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        const dataUrl = reader.result;
+                        fontCache.set(cacheKey, dataUrl);
+                        resolve(dataUrl);
+                    };
+                    reader.readAsDataURL(fontBlob);
+                });
+            } catch (e) {
+                console.warn('Font embed failed:', e);
+                return null;
+            }
+        }
+
+        // ── Build SVG filter string ────────────────────────────────────────────
+        function buildFilterStr(fontSize) {
+            const fs = fontSize || (displayBg.style.fontSize);
+            const thick = scaleRadius(state.thickness, fs);
+            const gap = scaleRadius(state.gap, fs);
+            const totalRadius = gap + thick;
+            const closeRadius = getAdaptiveCloseRadius(state.weight, totalRadius, fs);
+
+            const colorRgb = hexToRgb(state.color);
+            const isDark = html.classList.contains('dark');
+            const bgColor = isDark ? '#000000' : '#ffffff';
+
+            const outlineContent = getRingFilterContent(gap, totalRadius, colorRgb, state.sharp, fs, 'final_outline');
+            const maskContent = getFilterContent(gap, bgColor, false, state.sharp, fs, 'gfmask', closeRadius + totalRadius, 'final_mask');
+
+            return `<svg xmlns="http://www.w3.org/2000/svg"><filter id="f-combined" x="-200%" y="-200%" width="500%" height="500%" color-interpolation-filters="sRGB">${outlineContent}${maskContent}<feMerge><feMergeNode in="final_outline"/><feMergeNode in="final_mask"/><feMergeNode in="SourceGraphic"/></feMerge></filter></svg>`;
+        }
+
+        // ── Update display ────────────────────────────────────────────────────
+        function updateDisplay() {
+            const text = state.text || '';
+            displayBg.textContent = text;
+            displayBg.setAttribute('data-text', text);
+            displayFg.textContent = text;
+
+            const fs = displayBg.style.fontSize || '100px';
+            const thick = scaleRadius(state.thickness, fs);
+            const gap = scaleRadius(state.gap, fs);
+            const totalRadius = gap + thick;
+            const closeRadius = getAdaptiveCloseRadius(state.weight, totalRadius, fs);
+
+            const colorRgb = hexToRgb(state.color);
+            const isDark = html.classList.contains('dark');
+            const bgColor = isDark ? '#000000' : '#ffffff';
+
+            const outlineFilter = getRingFilterContent(gap, totalRadius, colorRgb, state.sharp, fs, 'final_outline');
+            const maskFilter = getFilterContent(gap, bgColor, false, state.sharp, fs, 'gfmask', closeRadius + totalRadius, 'final_mask');
+
+            const svgFilters = `<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute">
+                <defs>
+                    <filter id="f-combined" x="-200%" y="-200%" width="500%" height="500%" color-interpolation-filters="sRGB">
+                        ${outlineFilter}
+                        ${maskFilter}
+                        <feMerge>
+                            <feMergeNode in="final_outline" />
+                            <feMergeNode in="final_mask" />
+                            <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                    </filter>
+                </defs>
+            </svg>`;
+
+            const existingSvg = document.getElementById('live-filters');
+            if (existingSvg) existingSvg.remove();
+            const parser = new DOMParser();
+            const svgDoc = parser.parseFromString(svgFilters, 'image/svg+xml');
+            const svgEl = svgDoc.documentElement;
+            svgEl.id = 'live-filters';
+            svgEl.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;';
+            document.body.appendChild(svgEl);
+
+            const lineH = state.lineHeight;
+            displayBg.style.lineHeight = lineH;
+            displayFg.style.lineHeight = lineH;
+
+            const contourFilterCombined = `url(#f-combined)`;
+            displayBg.style.setProperty('--contour-filter-combined', contourFilterCombined);
+            displayBg.style.fontFamily = `'${state.font}', sans-serif`;
+            displayBg.style.fontWeight = state.weight;
+
+            displayFg.style.fontFamily = `'${state.font}', sans-serif`;
+            displayFg.style.fontWeight = state.weight;
+            displayFg.style.opacity = state.showText ? '1' : '0';
+
+            compositeGroup.style.fontFamily = `'${state.font}', sans-serif`;
+            compositeGroup.style.fontWeight = state.weight;
+
+            transformContainer.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.zoom})`;
+        }
+
+        // ── Export PNG ────────────────────────────────────────────────────────
+        async function exportPNG() {
+            const btn = document.getElementById('export-btn-label');
+            if (btn) btn.textContent = 'Exporting…';
+            try {
+                const text = state.text || 'Word';
+                const fontSize = 800; // High resolution base font size for export
+                const fsStr = fontSize + 'px';
+                const isTransparent = transparentBgCheck.checked;
+                const bgColor = html.classList.contains('dark') ? '#000000' : '#ffffff';
+
+                // Scale thickness and gap based on the new high resolution font size
+                const thick = scaleRadius(state.thickness, fsStr);
+                const gap = scaleRadius(state.gap, fsStr);
+                const totalRadius = gap + thick;
+                const closeRadius = getAdaptiveCloseRadius(state.weight, totalRadius, fsStr);
+                const colorRgb = hexToRgb(state.color);
+
+                const outlineFilter = getRingFilterContent(gap, totalRadius, colorRgb, state.sharp, fsStr, 'final_outline');
+                const maskFilter = getFilterContent(gap, bgColor, false, state.sharp, fsStr, 'gfmask', closeRadius + totalRadius, 'final_mask');
+
+                let exportFilterDefs = '';
+
+                if (isTransparent) {
+                    exportFilterDefs = `<filter id="f-export" x="-200%" y="-200%" width="500%" height="500%" color-interpolation-filters="sRGB">
+                        ${outlineFilter}
+                        <feMerge>
+                            <feMergeNode in="final_outline" />
+                            <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                    </filter>`;
+                } else {
+                    exportFilterDefs = `<filter id="f-export" x="-200%" y="-200%" width="500%" height="500%" color-interpolation-filters="sRGB">
+                        ${outlineFilter}
+                        ${maskFilter}
+                        <feMerge>
+                            <feMergeNode in="final_outline" />
+                            <feMergeNode in="final_mask" />
+                            <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                    </filter>`;
+                }
+
+                const fontDataUrl = await getEmbeddedFont(state.font, state.weight);
+                const fontFaceCSS = fontDataUrl
+                    ? `@font-face { font-family: '${state.font}'; src: url('${fontDataUrl}'); font-weight: ${state.weight}; }`
+                    : '';
+
+                const canvas = document.createElement('canvas');
+                const scaleRatio = fontSize / 96;
+                const padding = (gap + thick) * 4 + (40 * scaleRatio);
+                const lineCount = text.split('\n').length;
+                canvas.width = Math.max(fontSize * text.split('\n').reduce((a, l) => Math.max(a, l.length), 0) * 0.65 + padding * 2, 200 * scaleRatio);
+                canvas.height = fontSize * lineCount * state.lineHeight + padding * 2;
+                const ctx = canvas.getContext('2d');
+
+                if (!isTransparent) {
+                    ctx.fillStyle = bgColor;
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                }
+
+                // Draw svg to canvas via Image
+                const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}">
+                    <defs>
+                        <style>${fontFaceCSS}</style>
+                        ${exportFilterDefs}
+                    </defs>
+                    ${!isTransparent ? `<rect width="100%" height="100%" fill="${bgColor}"/>` : ''}
+                    <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle"
+                        font-family="'${state.font}', sans-serif" font-weight="${state.weight}"
+                        font-size="${fontSize}" style="filter: url(#f-export);"
+                        fill="${html.classList.contains('dark') ? 'white' : 'black'}">${text}</text>
+                </svg>`;
+
+                const blob = new Blob([svgStr], { type: 'image/svg+xml' });
+                const url = URL.createObjectURL(blob);
+                const img = new Image();
+                img.onload = () => {
+                    ctx.drawImage(img, 0, 0);
+                    URL.revokeObjectURL(url);
+                    const a = document.createElement('a');
+                    a.download = `word-bubbling-${text.replace(/\s+/g, '-').toLowerCase()}.png`;
+                    a.href = canvas.toDataURL('image/png');
+                    a.click();
+                    if (btn) btn.textContent = '';
+                };
+                img.onerror = () => {
+                    alert('Export failed. Please try again.');
+                    if (btn) btn.textContent = '';
+                };
+                img.src = url;
+            } catch (e) {
+                console.error('Export error:', e);
+                alert('Export failed: ' + e.message);
+                if (btn) btn.textContent = '';
+            }
+        }
+
+        // ── Fit font size ──────────────────────────────────────────────────────
+        function fitFontSize() {
+            if (!displayArea || !displayBg) return;
+            const style = window.getComputedStyle(displayArea);
+            const padH = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+            const padV = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+            const areaW = (displayArea.clientWidth - padH) * 0.90;
+            const areaH = (displayArea.clientHeight - padV) * 0.90;
+            if (areaW <= 0 || areaH <= 0) return;
+            let lo = 12, hi = 2000, best = lo, safety = 0;
+            while (lo <= hi && safety++ < 100) {
+                const mid = Math.floor((lo + hi) / 2);
+                displayBg.style.fontSize = mid + 'px';
+                if (displayBg.scrollWidth <= Math.ceil(areaW) && displayBg.scrollHeight <= Math.ceil(areaH)) {
+                    best = mid; lo = mid + 1;
+                } else {
+                    hi = mid - 1;
+                }
+            }
+            displayBg.style.fontSize = best + 'px';
+            displayFg.style.fontSize = best + 'px';
+            compositeGroup.style.fontSize = best + 'px';
+        }
+
+        const resizeObserver = new ResizeObserver(() => { fitFontSize(); updateDisplay(); });
+        resizeObserver.observe(displayArea);
+
+        // ── Zoom (Scroll Wheel) ────────────────────────────────────────────────
+        displayArea.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const delta = -e.deltaY * 0.001;
+            const newZoom = Math.min(Math.max(state.zoom + delta, 0.2), 2.0);
+            if (Math.abs(newZoom - state.zoom) > 0.001) {
+                state.zoom = newZoom;
+                zoomRange.value = state.zoom;
+                zoomVal.textContent = Math.round(state.zoom * 100) + '%';
+                fitFontSize();
+                updateDisplay();
+            }
+        }, { passive: false });
+
+        // ── Eraser canvas ──────────────────────────────────────────────────────
+        function getEraserCoords(clientX, clientY) {
+            const rect = eraserCanvas.getBoundingClientRect();
+            const scaleX = eraserCanvas.width / rect.width;
+            const scaleY = eraserCanvas.height / rect.height;
+            return {
+                x: (clientX - rect.left) * scaleX - 2000,
+                y: (clientY - rect.top) * scaleY - 2000
+            };
+        }
+
+        function startDrag(x, y) {
+            isDragging = true;
+            startX = x; startY = y;
+            initialX = state.x; initialY = state.y;
+            displayArea.style.cursor = 'grabbing';
+        }
+
+        function handlePointerStart(x, y) {
+            if (state.eraseMode) {
+                isPainting = true;
+                currentStroke = { size: state.brushSize, points: [getEraserCoords(x, y)] };
+                state.strokes.push(currentStroke);
+                redrawEraserCanvas();
+            } else {
+                startDrag(x, y);
+            }
+        }
+
+        function handlePointerMove(x, y) {
+            if (isPainting && currentStroke) {
+                currentStroke.points.push(getEraserCoords(x, y));
+                redrawEraserCanvas();
+            } else if (isDragging) {
+                const dx = x - startX;
+                const dy = y - startY;
+                state.x = initialX + dx;
+                state.y = initialY + dy;
+                transformContainer.style.transform = `translate(${state.x}px, ${state.y}px) scale(${state.zoom})`;
+            }
+        }
+
+        function handlePointerEnd() {
+            if (isPainting) isPainting = false;
+            if (isDragging) {
+                isDragging = false;
+                displayArea.style.cursor = state.eraseMode ? 'crosshair' : '';
+            }
+        }
+
+        let isDragging = false, isPainting = false;
+        let startX = 0, startY = 0, initialX = 0, initialY = 0;
+        let currentStroke = null;
+        let initialPinchDist = null, initialZoom = 1;
+
+        displayArea.addEventListener('mousedown', (e) => {
+            if (e.target.closest('#controls-drawer')) return;
+            if (e.button === 1) {
+                e.preventDefault();
+                startDrag(e.clientX, e.clientY);
+            } else if (e.button === 0) {
+                handlePointerStart(e.clientX, e.clientY);
+            }
+        });
+
+        displayArea.addEventListener('auxclick', (e) => { if (e.button === 1) e.preventDefault(); });
+        displayArea.addEventListener('mouseup', (e) => { if (e.button === 1) handlePointerEnd(); });
+
+        window.addEventListener('mousemove', (e) => {
+            handlePointerMove(e.clientX, e.clientY);
+        });
+
+        window.addEventListener('mouseup', handlePointerEnd);
+
+        displayArea.addEventListener('touchstart', (e) => {
+            if (e.target.closest('#controls-drawer')) return;
+            if (e.touches.length === 1) {
+                handlePointerStart(e.touches[0].clientX, e.touches[0].clientY);
+            } else if (e.touches.length === 2) {
+                isDragging = false; isPainting = false;
+                e.preventDefault();
+                initialPinchDist = getDist(e.touches);
+                initialZoom = state.zoom;
+            }
+        }, { passive: false });
+
+        displayArea.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 1) {
+                handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+            } else if (e.touches.length === 2 && initialPinchDist) {
+                e.preventDefault();
+                const dist = getDist(e.touches);
+                const newZoom = Math.min(Math.max(initialZoom * (dist / initialPinchDist), 0.2), 2.0);
+                state.zoom = newZoom;
+                zoomRange.value = state.zoom;
+                zoomVal.textContent = Math.round(state.zoom * 100) + '%';
+                fitFontSize();
+                updateDisplay();
+            }
+        }, { passive: false });
+
+        displayArea.addEventListener('touchend', (e) => {
+            if (e.touches.length === 0) handlePointerEnd();
+        });
+
+        function getDist(touches) {
+            return Math.hypot(
+                touches[0].pageX - touches[1].pageX,
+                touches[0].pageY - touches[1].pageY
+            );
+        }
+
+        // ── Redraw eraser canvas ───────────────────────────────────────────────
+        function redrawEraserCanvas() {
+            eraserCtx.clearRect(0, 0, eraserCanvas.width, eraserCanvas.height);
+            if (state.strokes.length === 0) return;
+            eraserCtx.lineCap = 'round';
+            eraserCtx.lineJoin = 'round';
+            // Derive bg colour directly from the dark class — always accurate,
+            // never depends on CSS transitions, so redraws are always instant.
+            const bgColor = document.documentElement.classList.contains('dark') ? '#000000' : '#ffffff';
+            state.strokes.forEach(stroke => {
+                if (stroke.points.length === 0) return;
+                eraserCtx.lineWidth = stroke.size;
+                eraserCtx.strokeStyle = bgColor;
+                eraserCtx.beginPath();
+                eraserCtx.moveTo(2000 + stroke.points[0].x, 2000 + stroke.points[0].y);
+                for (let i = 1; i < stroke.points.length; i++) {
+                    eraserCtx.lineTo(2000 + stroke.points[i].x, 2000 + stroke.points[i].y);
+                }
+                eraserCtx.stroke();
+            });
+        }
+
+        // ── Event listeners ────────────────────────────────────────────────────
+        textInput.addEventListener('input', () => {
+            state.text = textInput.value;
+            fitFontSize();
+            updateDisplay();
+        });
+
+        thicknessRange.addEventListener('input', () => {
+            state.thickness = +thicknessRange.value;
+            thicknessVal.textContent = state.thickness + 'px';
+            updateDisplay();
+        });
+
+        gapRange.addEventListener('input', () => {
+            state.gap = +gapRange.value;
+            gapVal.textContent = state.gap + 'px';
+            updateDisplay();
+        });
+
+        sharpOutlineCheck.addEventListener('change', () => {
+            state.sharp = sharpOutlineCheck.checked;
+            labelSmooth.classList.toggle('text-indigo-500', !state.sharp);
+            labelSmooth.classList.toggle('text-slate-400', state.sharp);
+            labelSharp.classList.toggle('text-indigo-500', state.sharp);
+            labelSharp.classList.toggle('text-slate-400', !state.sharp);
+            updateDisplay();
+        });
+
+        fontFamilySelect.addEventListener('change', () => {
+            state.font = fontFamilySelect.value;
+            updateWeightOptions();
+            fitFontSize();
+            updateDisplay();
+        });
+
+        fontWeightSelect.addEventListener('change', () => {
+            state.weight = +fontWeightSelect.value;
+            fitFontSize();
+            updateDisplay();
+        });
+
+        lineHeightRange.addEventListener('input', () => {
+            state.lineHeight = +lineHeightRange.value;
+            lineHeightVal.textContent = state.lineHeight.toFixed(1);
+            fitFontSize();
+            updateDisplay();
+        });
+
+        showTextCheck.addEventListener('change', () => {
+            state.showText = showTextCheck.checked;
+            updateDisplay();
+        });
+
+        contourRelaxRange.addEventListener('input', () => {
+            state.contourRelax = +contourRelaxRange.value;
+            contourRelaxVal.textContent = state.contourRelax.toFixed(2);
+            updateDisplay();
+        });
+
+        zoomRange.addEventListener('input', () => {
+            state.zoom = +zoomRange.value;
+            zoomVal.textContent = Math.round(state.zoom * 100) + '%';
+            updateDisplay();
+        });
+
+        eraseModeCheck.addEventListener('change', () => {
+            state.eraseMode = eraseModeCheck.checked;
+            eraseTools.classList.toggle('hidden', !state.eraseMode);
+            displayArea.style.cursor = state.eraseMode ? 'crosshair' : '';
+        });
+
+        brushSizeRange.addEventListener('input', () => {
+            state.brushSize = +brushSizeRange.value;
+            brushSizeVal.textContent = state.brushSize + 'px';
+        });
+
+        clearEraserBtn.addEventListener('click', () => {
+            state.strokes = [];
+            redrawEraserCanvas();
+        });
+
+        // ── Initialise ─────────────────────────────────────────────────────────
+        updateWeightOptions();
+        updateThemeIcon();
+        fitFontSize();
+        updateDisplay();
+
+        // Splash screen fade
+        window.addEventListener('load', () => {
+            const splash = document.getElementById('splash-screen');
+            if (splash) {
+                setTimeout(() => {
+                    splash.style.opacity = '0';
+                    setTimeout(() => splash.remove(), 700);
+                }, 800);
+            }
+        });
+
+        // ── PWA Service Worker ─────────────────────────────────────────────────
+        let newWorker;
+        function showUpdateBanner() { document.getElementById('update-banner').classList.add('show'); }
+        function updateApp() { if (newWorker) newWorker.postMessage({ action: 'skipWaiting' }); }
+
+        if ('serviceWorker' in navigator) {
+            if (!['file:', 'data:'].includes(window.location.protocol)) {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then(reg => {
+                        reg.addEventListener('updatefound', () => {
+                            newWorker = reg.installing;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    showUpdateBanner();
+                                }
+                            });
+                        });
+                    })
+                    .catch(err => console.log('SW failed:', err));
+                navigator.serviceWorker.addEventListener('controllerchange', () => window.location.reload());
+            }
+        }
+    </script>
+</body>
+
+</html>
